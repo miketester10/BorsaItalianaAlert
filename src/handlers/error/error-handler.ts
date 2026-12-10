@@ -2,8 +2,7 @@ import { AxiosError } from "axios";
 import { BorsaItalianaHttpErrorResponse } from "../../interfaces/borsa-italiana-http-error.interface";
 import { logger } from "../../logger/logger";
 import { code, format, TelegramError } from "gramio";
-import { MyCallbackQueryContext, MyMessageContext } from "../../types/custom-context.type";
-import { replyOrEdit } from "../bot/reply-or-edit.helper";
+import { isCallbackContext, MyCallbackQueryContext, MyMessageContext } from "../../types/custom-context.type";
 
 export const errorHandler = async (
   error: unknown,
@@ -26,8 +25,26 @@ export const errorHandler = async (
     logger.error(`Unknown Error: ${unknownErrorMessage}`);
   }
 
+  // In un callback il messaggio con il prezzo (o con la lista degli alert)
+  // esiste già e funziona: un errore generico non deve sovrascriverlo con
+  // `editText`, altrimenti l'utente perde prezzo, ISIN e pulsanti e deve
+  // ricercare il titolo. Mostriamo solo un toast e lasciamo tutto com'è,
+  // così può ripremere "Aggiorna prezzo" o "Indietro".
+  if (isCallbackContext(ctx)) {
+    try {
+      await ctx.answerCallbackQuery({ text: "⚠️ Si è verificato un errore. Riprova più tardi." });
+    } catch (e) {
+      logger.error(`Invio della notifica di errore a Telegram non riuscito: ${(e as Error).message}`);
+    }
+
+    return;
+  }
+
+  // In un comando testuale non c'è un messaggio da preservare: dopo il
+  // `return` qui sopra `ctx` è per forza un `MyMessageContext`, quindi
+  // l'errore generico va inviato come nuova risposta con `reply`.
   try {
-    await replyOrEdit(ctx, defaultErrorMessage);
+    await ctx.reply(defaultErrorMessage);
   } catch (e) {
     logger.error(`Invio del messaggio di errore a Telegram non riuscito: ${(e as Error).message}`);
   }
