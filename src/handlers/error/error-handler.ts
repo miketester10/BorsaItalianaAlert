@@ -8,7 +8,11 @@ export const errorHandler = async (
   error: unknown,
   ctx: MyMessageContext | MyCallbackQueryContext,
 ): Promise<void> => {
-  const defaultErrorMessage = format`${code(`❌ Si è verificato un errore. Riprova più tardi.`)}`;
+  // Testo unico dell'errore generico, riusato sia nel messaggio inviato con
+  // `reply` sia nel toast dei callback: `defaultErrorMessage` è un
+  // `FormattableString` e non si può passare direttamente a `answerCallbackQuery`.
+  const defaultErrorText = "❌ Si è verificato un errore. Riprova più tardi.";
+  const defaultErrorMessage = format`${code(defaultErrorText)}`;
 
   if (error instanceof TelegramError && error.message.includes("message is not modified")) {
     await (ctx as MyCallbackQueryContext).answerCallbackQuery(); // Stop animation of the button
@@ -32,7 +36,7 @@ export const errorHandler = async (
   // così può ripremere "Aggiorna prezzo" o "Indietro".
   if (isCallbackContext(ctx)) {
     try {
-      await ctx.answerCallbackQuery({ text: "⚠️ Si è verificato un errore. Riprova più tardi." });
+      await ctx.answerCallbackQuery({ text: defaultErrorText });
     } catch (e) {
       logger.error(`Invio della notifica di errore a Telegram non riuscito: ${(e as Error).message}`);
     }
