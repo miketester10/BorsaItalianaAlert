@@ -62,7 +62,7 @@ describe("errorHandler", () => {
       undefined,
       undefined,
       {
-        data: { message: "Errore Borsa" },
+        data: { message: "Errore API Borsa Italiana" },
         status: 500,
       } as unknown as AxiosResponse<BorsaItalianaHttpErrorResponse>,
     );
