@@ -17,7 +17,7 @@ bun install
 bun dev              # watch mode, job test ogni minuto
 bun start            # prod, decide il job in base a NODE_ENV
 bun typecheck        # tsc --noEmit — OBBLIGATORIO dopo ogni modifica
-bun test             # suite di test, con --isolate: ogni file in un processo separato, così i mock di un file non contaminano gli altri (es. errorHandler mockato in shared-mocks ma reale in tests/handlers/)
+bun run test         # esegue bun test --isolate per evitare interferenze tra i mock di file diversi
 bun prisma:generate  # dopo ogni modifica a prisma/schema.prisma
 bun prisma:push      # applica schema a MongoDB
 docker compose up -d # solo bot (immagine oven/bun pinnata, prisma db push all'avvio)

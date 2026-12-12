@@ -8,11 +8,12 @@ import type { MyCallbackQueryContext, MyMessageContext } from "../../src/types/c
 
 import type { BorsaItalianaHttpErrorResponse } from "../../src/interfaces/borsa-italiana-http-error.interface";
 
-// Silenzia i log nei test, come in shared-mocks: mai asseriti, solo per non sporcare l'output.
+// Teniamo separati gli errori per verificare il fallimento del toast.
 const silentLog = mock((): unknown => ({}));
+const logError = mock((_message: string): void => {});
 
 mock.module("../../src/logger/logger", () => ({
-  logger: { info: silentLog, warn: silentLog, error: silentLog, debug: silentLog },
+  logger: { info: silentLog, warn: silentLog, error: logError, debug: silentLog },
 }));
 
 // Import dinamico: il mock del logger deve essere registrato prima del modulo testato.
@@ -40,6 +41,7 @@ describe("errorHandler", () => {
     editText.mockClear();
     reply.mockClear();
     silentLog.mockClear();
+    logError.mockClear();
   });
 
   test("in un callback mostra solo il toast e non sovrascrive il messaggio", async () => {
@@ -70,6 +72,9 @@ describe("errorHandler", () => {
     await errorHandler(axiosError, createCallbackContext());
 
     expect(answerCallbackQuery).toHaveBeenCalledTimes(1);
+    expect(answerCallbackQuery).toHaveBeenCalledWith({
+      text: "❌ Si è verificato un errore. Riprova più tardi.",
+    });
     expect(editText).not.toHaveBeenCalled();
   });
 
@@ -99,13 +104,16 @@ describe("errorHandler", () => {
     expect(editText).not.toHaveBeenCalled();
   });
 
-  test("in un callback non rilancia se il toast fallisce", async () => {
+  test("se il toast fallisce, registra l'errore senza rilanciarlo né modificare il messaggio", async () => {
+    const toastError = new Error("Toast fallito");
     answerCallbackQuery.mockImplementationOnce(async () => {
-      throw new Error("Toast fallito");
+      throw toastError;
     });
 
     await errorHandler(new Error("Errore simulato"), createCallbackContext());
 
+    expect(answerCallbackQuery).toHaveBeenCalledTimes(1);
+    expect(logError).toHaveBeenCalledWith(expect.stringContaining(toastError.message));
     expect(editText).not.toHaveBeenCalled();
   });
 });
