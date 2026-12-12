@@ -202,34 +202,30 @@ describe("checkAndNotifyAlerts", () => {
 });
 
 describe("startAlertPriceJob / startTestAlertPriceJob", () => {
-  // Verifica il wiring dei due job: entrambi devono nascere con waitForCompletion: true.
-  // Senza il flag, un controllo più lungo dell'intervallo del cron partirebbe di nuovo
-  // (lo skip del run sovrapposto è interno alla libreria, in CronJob.fireOnTick()).
-  test("configura waitForCompletion per evitare run cron sovrapposti", async () => {
-    // spyOn intercetta CronJob.from e registra gli argomenti con cui nasce il job,
-    // mantenendo l'implementazione reale: il job viene creato davvero e va fermato
-    // con stopAlertPriceJob() per non lasciare timer attivi tra i test.
-    const fromSpy = spyOn(CronJob, "from");
-    const { startAlertPriceJob, startTestAlertPriceJob, stopAlertPriceJob } = await import(
-      "../../src/jobs/alert-price.job"
-    );
+  for (const [name, cronTime] of [
+    ["startAlertPriceJob", "*/2 7-18 * * 1-5"],
+    ["startTestAlertPriceJob", "*/1 * * * *"],
+  ] as const) {
+    test(`${name} avvia e ferma il job con la pianificazione prevista e senza sovrapposizioni`, async () => {
+      const jobs = await import("../../src/jobs/alert-price.job");
+      // Lo spy conserva il job reale, così possiamo verificarne lo stato senza attendere il prossimo tick.
+      const fromSpy = spyOn(CronJob, "from");
+      try {
+        await jobs[name]();
 
-    await startAlertPriceJob();
+        expect(fromSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ cronTime, timeZone: "Europe/Rome", waitForCompletion: true }),
+        );
+        const job = fromSpy.mock.results[0].value;
+        if (!(job instanceof CronJob)) throw new Error("CronJob non creato");
+        expect(job.isActive).toBe(true);
 
-    expect(fromSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ timeZone: "Europe/Rome", waitForCompletion: true }),
-    );
-
-    stopAlertPriceJob();
-    fromSpy.mockClear();
-
-    await startTestAlertPriceJob();
-
-    expect(fromSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ timeZone: "Europe/Rome", waitForCompletion: true }),
-    );
-
-    stopAlertPriceJob();
-    fromSpy.mockRestore();
-  });
+        jobs.stopAlertPriceJob();
+        expect(job.isActive).toBe(false);
+      } finally {
+        jobs.stopAlertPriceJob();
+        fromSpy.mockRestore();
+      }
+    });
+  }
 });

@@ -20,7 +20,6 @@ const startJob = (jobName: string, cronExpression: string, startupMessage: strin
         logger.error(`Errore nell'esecuzione di ${jobName}: ${(error as Error).message}`);
       }
     },
-    start: true,
     timeZone: "Europe/Rome",
     // Cron salta il nuovo run se il precedente è ancora in corso: internamente
     // fireOnTick() esegue `if (this.waitForCompletion && this._isCallbackRunning) return`.
