@@ -18,7 +18,7 @@ const apiHandler: ApiHandler = ApiHandler.getInstance();
 const alertHandler: AlertHandler = AlertHandler.getInstance();
 
 export async function handlePrezzoCommand(ctx: MyMessageContext): Promise<void>;
-export async function handlePrezzoCommand(ctx: MyCallbackQueryContext, isinFromCallback: string): Promise<FormattableString>;
+export async function handlePrezzoCommand(ctx: MyCallbackQueryContext, isinFromCallback: string): Promise<FormattableString | undefined>;
 export async function handlePrezzoCommand(ctx: MyMessageContext | MyCallbackQueryContext, isinFromCallback?: string): Promise<FormattableString | void> {
   const isinRaw = ctx.update?.message?.text?.trim().split(/\s+/)[1];
   let isin: string;
@@ -62,6 +62,7 @@ export async function handlePrezzoCommand(ctx: MyMessageContext | MyCallbackQuer
     } else {
       message = code(`⚠️ ISIN non valido o non trovato.`);
       logger.warn(`ISIN ${isin} non valido o non trovato.`);
+      if (isCallbackContext(ctx)) return message;
       await replyOrEdit(ctx, message);
       return;
     }

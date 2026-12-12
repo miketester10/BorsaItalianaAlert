@@ -7,7 +7,6 @@ import {
   blockquote,
   bold,
   underline,
-  italic,
 } from "gramio";
 import { User } from "@prisma/client";
 import { MyCallbackQueryContext } from "../../types/custom-context.type";
@@ -133,6 +132,8 @@ export const setupCallbacks = (bot: Bot): void => {
       const isin = ctx.queryData.isin;
 
       const message = await handlePrezzoCommand(ctx, isin);
+      if (message === undefined) return;
+
       const replyOptions: Partial<TelegramParams.EditMessageTextParams> = {
         reply_markup: new InlineKeyboard().text(
           "🔄 Aggiorna prezzo",
@@ -153,6 +154,8 @@ export const setupCallbacks = (bot: Bot): void => {
       const alertId = ctx.queryData.alertId;
 
       const message = await handlePrezzoCommand(ctx, isin);
+      if (message === undefined) return;
+
       const replyOptions: Partial<TelegramParams.EditMessageTextParams> = {
         reply_markup: new InlineKeyboard()
           .text(
