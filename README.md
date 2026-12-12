@@ -339,8 +339,9 @@ model Alert {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  @@index([userTelegramId])
-  @@index([userTelegramId, isin, alertPrice])
+  // @@unique crea un indice composto che impedisce i duplicati anche con inserimenti simultanei (race condition).
+  // userTelegramId resta al primo posto per usare lo stesso indice nelle ricerche per solo utente.
+  @@unique([userTelegramId, isin, alertPrice])
 }
 
 enum Condition {
@@ -357,6 +358,25 @@ enum UserStatus {
 ```
 
 Lo stato `status` traccia la raggiungibilità dell'utente: `active` (raggiungibile), `blocked` (ha bloccato il bot) e `deactivated` (account eliminato). Il campo viene aggiornato automaticamente quando Telegram restituisce un errore di blocco o disattivazione durante l'invio di una notifica, e riportato ad `active` quando l'utente interagisce di nuovo con il bot. Il job di monitoraggio prezzi elabora solo gli alert degli utenti `active`, evitando chiamate API inutili per utenti non più raggiungibili.
+
+### Unicità degli alert
+
+Ogni utente può registrare una sola volta la stessa coppia ISIN e prezzo. Il controllo iniziale evita una chiamata API per gli alert esistenti. Se due richieste superano il controllo insieme (race condition), l'indice univoco di MongoDB consente un solo inserimento. Il bot risponde alla seconda richiesta con «⚠️ Alert già registrato.».
+
+**Prima del primo deploy su un database esistente**, verifica se ci sono duplicati. Il container esegue `prisma db push` prima di avviare il bot e la creazione dell'indice fallisce se ci sono combinazioni ripetute. Esegui questa query di sola lettura in `mongosh` sul database di destinazione.
+
+```javascript
+db.Alert.aggregate([
+  { $group: {
+      _id: { userTelegramId: "$userTelegramId", isin: "$isin", alertPrice: "$alertPrice" },
+      totale: { $sum: 1 }
+  } },
+  { $match: { totale: { $gt: 1 } } },
+  { $count: "gruppiDuplicati" }
+])
+```
+
+Un risultato vuoto indica che non sono stati trovati duplicati. Se compare un conteggio, sospendi il deploy e verifica quali alert conservare prima di applicare il vincolo. Il codice non elimina gli alert esistenti.
 
 ## API Integration
 

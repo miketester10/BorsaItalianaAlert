@@ -46,8 +46,9 @@ model Alert {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  @@index([userTelegramId])
-  @@index([userTelegramId, isin, alertPrice])
+  // @@unique crea un indice composto che impedisce i duplicati anche con inserimenti simultanei (race condition).
+  // userTelegramId resta al primo posto per usare lo stesso indice nelle ricerche per solo utente.
+  @@unique([userTelegramId, isin, alertPrice])
 }
 
 enum Condition {

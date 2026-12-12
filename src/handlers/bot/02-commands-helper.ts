@@ -113,7 +113,15 @@ export const handleAlertCommand = async (ctx: MyMessageContext): Promise<void> =
       const lastCheckPrice = status.price;
       const label = status.label;
       const lastCondition = alertHandler.calculateCondition(lastCheckPrice, alertPrice);
-      await databaseHandler.createAlert({ userTelegramId: telegramId, isin, label, alertPrice, lastCondition, lastCheckPrice });
+      const result = await databaseHandler.createAlert({
+        userTelegramId: telegramId, isin, label, alertPrice, lastCondition, lastCheckPrice,
+      });
+      if (result === "duplicate") {
+        message = code(`⚠️ Alert già registrato.`);
+        logger.warn("⚠️ Alert già registrato durante una richiesta concorrente (Race Condition).");
+        await ctx.reply(message);
+        return;
+      }
       message = code(`✅ Alert registrato con successo.`);
       logger.info(`Alert per ISIN ${isin} registrato con successo. Alert price: ${formatPrice(alertPrice)}€`);
     } else if (status.kind === "nodata") {
