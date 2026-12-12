@@ -1,4 +1,4 @@
-import { blockquote, bold, code, format, italic, underline, InlineKeyboard } from "gramio";
+import { blockquote, bold, code, format, italic, underline } from "gramio";
 import { MyMessageContext } from "../../types/custom-context.type";
 import { logger } from "../../logger/logger";
 import { BotCommand } from "../../enums/bot-command.enum";
