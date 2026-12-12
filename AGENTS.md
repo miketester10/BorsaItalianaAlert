@@ -17,7 +17,7 @@ bun install
 bun dev              # watch mode, job test ogni minuto
 bun start            # prod, decide il job in base a NODE_ENV
 bun typecheck        # tsc --noEmit — OBBLIGATORIO dopo ogni modifica
-bun test             # suite di test
+bun run test         # esegue bun test --isolate per evitare interferenze tra i mock di file diversi
 bun prisma:generate  # dopo ogni modifica a prisma/schema.prisma
 bun prisma:push      # applica schema a MongoDB
 docker compose up -d # solo bot (immagine oven/bun pinnata, prisma db push all'avvio)
@@ -48,7 +48,7 @@ src/schemas/input-validator.schema.ts  # TUTTA la validazione input utente (Zod)
 src/config/env.schema.ts + env.ts      # validazione env Zod fail-fast (unico punto che legge process.env)
 src/dto/ /src/interfaces/ /src/types/ /src/enums/ /src/utils/
 prisma/schema.prisma                # modelli User, Alert, enum Condition/UserStatus
-tests/commands|config|fixtures|helpers|interfaces|jobs|schemas|server|utils  # suite di test (mock condivisi in helpers/)
+tests/commands|config|fixtures|handlers|helpers|interfaces|jobs|schemas|server|utils  # suite di test (mock condivisi in helpers/)
 ```
 
 ## Pattern architetturali (obbligatori)
@@ -82,7 +82,7 @@ Schema Prisma: `User.telegramId @id @map("_id")`, `Alert @db.ObjectId`, relation
 
 ## CI/CD (`.github/workflows/deploy.yml`)
 
-- Job `verifica-codice-pre-deploy`: `bun install --frozen-lockfile` + `bun prisma:generate` + `bun typecheck` + `bun test`. Se fallisce, il deploy non parte.
+- Job `verifica-codice-pre-deploy`: `bun install --frozen-lockfile` + `bun prisma:generate` + `bun typecheck` + `bun test --isolate`. Se fallisce, il deploy non parte.
 - Job `deploy-vps` (`needs` verifica): SSH su VPS, `git pull`, restart container solo se ci sono modifiche.
 - Nomi job/step in italiano, id in kebab-case. Non aggiungere `db push` in CI (solo `generate`): l'unico push automatico ammesso è quello del container all'avvio (`docker-compose.yml`).
 - Push che toccano solo docs (`**.md`, `AGENTS.md`, `LICENSE`, `.gitignore`, `.env.example`) non avviano la pipeline (`paths-ignore`): il container monta il repo live e non ne ha bisogno. Override manuale: `[skip ci]` nel messaggio.

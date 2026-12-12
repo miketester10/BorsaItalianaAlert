@@ -112,7 +112,24 @@ KOFI_DELAY_MS=500
 - `bun dev` — Avvia il bot in modalità sviluppo (hot reload)
 - `bun start` — Avvia il bot in modalità produzione
 - `bun typecheck` — Esegue il typecheck TypeScript senza emissione
-- `bun test` — Esegue la suite di test
+- `bun run test` — Esegue la suite completa con i mock isolati per file.
+
+### Perché i test di `errorHandler` possono fallire con `bun test`?
+
+**Usa `bun run test` per la suite completa.** Lo script `test` di `package.json` esegue `bun test --isolate`. Scrivendo solo `bun test`, Bun avvia direttamente il suo test runner e salta lo script. Senza isolamento, un mock registrato in un file può restare attivo quando Bun esegue il file successivo.
+
+I due gruppi di test hanno obiettivi diversi.
+
+| Test | Cosa viene eseguito | Cosa viene simulato |
+|---|---|---|
+| Comandi `/prezzo` e `/alert` | Il comando reale | [shared-mocks.ts](tests/helpers/shared-mocks.ts) sostituisce `errorHandler` con una funzione asincrona vuota che registra le chiamate. Basta verificare che il comando le passi l'errore. |
+| [error-handler.test.ts](tests/handlers/error-handler.test.ts) | La funzione `errorHandler` reale | I metodi Telegram `answerCallbackQuery`, `reply` ed `editText` registrano le chiamate senza contattare Telegram. Anche il logger è simulato. |
+
+Per esempio, quando si verifica un errore durante un callback, il test si aspetta che `errorHandler` chiami `answerCallbackQuery` una volta per mostrare il toast e lasci intatto il messaggio, senza chiamare `editText`.
+
+Se i test dei comandi hanno già registrato il mock nello stesso ambiente, anche l'import dinamico di `errorHandler` può restituire la funzione vuota. Questa registra di essere stata chiamata e termina subito. Il test conta quindi **zero chiamate a `answerCallbackQuery` invece di una**. Per lo stesso motivo, nel test di un comando testuale manca la chiamata a `reply`. Controllare soltanto che `editText` non sia stato chiamato darebbe un falso positivo, perché anche la funzione vuota soddisfa quella condizione.
+
+Eseguendo `bun test tests/handlers/error-handler.test.ts` da solo, nessun altro file registra quel mock. Con `--isolate`, ogni file ha un ambiente separato e il risultato della suite completa è indipendente dall'ordine di esecuzione dei due gruppi.
 
 ### Docker
 
@@ -206,7 +223,7 @@ La pipeline **non parte** se il push tocca solo file esclusi (`**.md`, `AGENTS.m
 ### Come funziona
 
 - All'evento `push` su `main`, la pipeline:
-  - prima esegue il job `verifica-codice-pre-deploy`: installa dipendenze (`bun install --frozen-lockfile`), validazione schema (`bun prisma:generate`), typecheck (`bun typecheck`), test (`bun test`)
+  - prima esegue il job `verifica-codice-pre-deploy`: installa dipendenze (`bun install --frozen-lockfile`), validazione schema (`bun prisma:generate`), typecheck (`bun typecheck`), test (`bun test --isolate`)
   - solo se la verifica passa, esegue il job `deploy-vps`:
     - decodifica la chiave PEM in formato Base64 configurata nei Secrets
     - si connette via SSH al VPS (es. istanza EC2) usando la chiave PEM
