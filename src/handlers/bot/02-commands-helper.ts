@@ -169,8 +169,8 @@ export const handleAlertsAttiviCommand = async (ctx: MyMessageContext | MyCallba
       // Creo i pulsanti inline per ogni alert
       const keyboard = new InlineKeyboard();
       alerts.forEach((alert, _index) => {
-        const textButton = `${_index + 1}: ${alert.isin} - ${formatPrice(alert.alertPrice)}€`;
-        keyboard.text(textButton, preDeleteAlert.pack({ alertId: alert.id }), { style: "primary" }).row();
+        const buttonText = `${_index + 1}: ${alert.isin} - ${formatPrice(alert.alertPrice)}€`;
+        keyboard.text(buttonText, preDeleteAlert.pack({ alertId: alert.id }), { style: "primary" }).row();
       });
 
       replyOptions.reply_markup = keyboard;

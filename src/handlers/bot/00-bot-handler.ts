@@ -43,7 +43,7 @@ export class BotHandler {
 
   private async initializeMenu(): Promise<boolean> {
     try {
-      const commands_set = await this.bot.api.setMyCommands({
+      const commandsSet = await this.bot.api.setMyCommands({
         commands: [
           {
             command: BotCommand.PREZZO,
@@ -66,7 +66,7 @@ export class BotHandler {
           { command: BotCommand.ADMIN, description: "Mostra i comandi riservati all'admin" },
         ],
       });
-      return commands_set;
+      return commandsSet;
     } catch (error) {
       const unknownError = error as Error;
       logger.error(`Errore durante il settaggio dei comandi: ${unknownError.message}`);

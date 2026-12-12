@@ -54,11 +54,11 @@ export class AlertHandler {
       }),
     );
 
-    const t1 = Date.now();
+    const startTime = Date.now();
     const results = await Promise.allSettled(requests);
-    const t2 = Date.now();
+    const endTime = Date.now();
 
-    const elapsedSeconds = ((t2 - t1) / 1000).toFixed(2);
+    const elapsedSeconds = ((endTime - startTime) / 1000).toFixed(2);
     logger.debug(`Fetch prezzi completato in ${elapsedSeconds}s`);
 
     let successCount = 0;
