@@ -25,7 +25,7 @@ export const getPriceByIsin = mock(
 // Simula le query del database (superset: copre comandi e job).
 export const findAllAlerts = mock(async (): Promise<Alert[]> => []);
 export const findAlert = mock(async (): Promise<Alert | null> => null);
-export const createAlert = mock(async (): Promise<void> => {});
+export const createAlert = mock(async (): Promise<"created" | "duplicate"> => "created");
 export const updateAlert = mock(async (): Promise<void> => {});
 export const updateUserStatus = mock(async (): Promise<void> => {});
 

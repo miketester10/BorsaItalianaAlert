@@ -68,10 +68,17 @@ export class DatabaseHandler {
     });
   }
 
-  async createAlert(createAlertDto: CreateAlertDto): Promise<void> {
-    await this.prisma.alert.create({
-      data: createAlertDto,
-    });
+  async createAlert(createAlertDto: CreateAlertDto): Promise<"created" | "duplicate"> {
+    try {
+      await this.prisma.alert.create({ data: createAlertDto });
+      return "created";
+    } catch (error) {
+      // Un altro comando può aver inserito lo stesso alert dopo findAlert.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return "duplicate";
+      }
+      throw error;
+    }
   }
 
   async findUserByTelegramId(telegramId: number): Promise<User | null> {
@@ -82,8 +89,8 @@ export class DatabaseHandler {
   }
 
   async findAlert(telegramId: number, isin: string, alertPrice: number): Promise<Alert | null> {
-    const alert = await this.prisma.alert.findFirst({
-      where: { userTelegramId: telegramId, isin, alertPrice },
+    const alert = await this.prisma.alert.findUnique({
+      where: { userTelegramId_isin_alertPrice: { userTelegramId: telegramId, isin, alertPrice } },
     });
     return alert;
   }

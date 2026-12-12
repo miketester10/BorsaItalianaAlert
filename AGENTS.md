@@ -79,7 +79,7 @@ tests/commands|config|fixtures|handlers|helpers|interfaces|jobs|schemas|server|u
 
 Variabili da `.env.example`: `BOT_TOKEN`, `OWNER_TELEGRAM_ID`, `DATABASE_URL`, `BORSA_ITALIANA_API`, `BORSA_ITALIANA_API_TAIL`, `BORSA_ITALIANA_JWT`, `PORT`, `NODE_ENV`, `KOFI_DELAY_MS`. Mai committare `.env` (già in `.gitignore`). Tutte validate in `src/config/env.schema.ts` con fail-fast all'avvio — se aggiungi una var, aggiungila a `.env.example` + allo schema. Mai leggere `process.env` fuori da `src/config/env.ts`.
 
-Schema Prisma: `User.telegramId @id @map("_id")`, `Alert @db.ObjectId`, relation `userTelegramId -> User.telegramId`, indici su `User.status` e `Alert(userTelegramId)`, `Alert(userTelegramId, isin, alertPrice)`. Dopo ogni modifica schema: `bun prisma:generate && bun prisma:push` (push manuale solo su DB corretto e autorizzato; in produzione lo applica il container all'avvio, scelta accettata — vedi `docker-compose.yml`).
+Schema Prisma: `User.telegramId @id @map("_id")`, `Alert @db.ObjectId`, relation `userTelegramId -> User.telegramId`, indice su `User.status` e vincolo `@@unique([userTelegramId, isin, alertPrice])` su `Alert`. Il primo campo dell’indice composto supporta anche le ricerche per solo `userTelegramId`. Mantieni il controllo preventivo con `findAlert` e gestisci il conflitto Prisma `P2002` in `DatabaseHandler.createAlert` restituendo `"duplicate"`. Prima del primo deploy verifica i duplicati esistenti come indicato nel README. Dopo ogni modifica schema: `bun prisma:generate && bun prisma:push` (push manuale solo su DB corretto e autorizzato; in produzione lo applica il container all'avvio, scelta accettata — vedi `docker-compose.yml`).
 
 ## CI/CD (`.github/workflows/deploy.yml`)
 

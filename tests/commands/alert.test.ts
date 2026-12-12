@@ -92,6 +92,32 @@ describe("handleAlertCommand", () => {
     expect(handleError).not.toHaveBeenCalled();
   });
 
+  test("(Race Condition) due richieste identiche superano il controllo iniziale ma solo una registra l'alert", async () => {
+    createAlert.mockResolvedValueOnce("created").mockResolvedValueOnce("duplicate");
+    const text = "/alert IT0005518128 90";
+
+    await Promise.all([handleAlertCommand(createContext(text)), handleAlertCommand(createContext(text))]);
+
+    expect(findAlert).toHaveBeenCalledTimes(2);
+    expect(createAlert).toHaveBeenCalledTimes(2);
+    const messages = reply.mock.calls.map(([message]) => String(message));
+    expect(messages).toHaveLength(2);
+    expect(messages).toContain("✅ Alert registrato con successo.");
+    expect(messages).toContain("⚠️ Alert già registrato.");
+    expect(handleError).not.toHaveBeenCalled();
+  });
+
+  test("inoltra al gestore gli altri errori di inserimento", async () => {
+    const error = new Error("Database non disponibile");
+    createAlert.mockRejectedValueOnce(error);
+    const ctx = createContext("/alert IT0005518128 90");
+
+    await handleAlertCommand(ctx);
+
+    expect(handleError).toHaveBeenCalledWith(error, ctx);
+    expect(reply).not.toHaveBeenCalled();
+  });
+
   test("registra un alert sopra soglia con condizione above", async () => {
     await handleAlertCommand(createContext("/alert IT0005518128 90"));
 
