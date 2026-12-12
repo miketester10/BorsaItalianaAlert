@@ -141,7 +141,7 @@ export const handleAlertCommand = async (ctx: MyMessageContext): Promise<void> =
 
 export const handleAlertsAttiviCommand = async (ctx: MyMessageContext | MyCallbackQueryContext): Promise<void> => {
   let message: string | FormattableString;
-  let replyOptions: TelegramOptionsCustom = {};
+  const replyOptions: TelegramOptionsCustom = {};
 
   try {
     const telegramId = requireTelegramId(ctx);
@@ -169,11 +169,11 @@ export const handleAlertsAttiviCommand = async (ctx: MyMessageContext | MyCallba
       // Creo i pulsanti inline per ogni alert
       const keyboard = new InlineKeyboard();
       alerts.forEach((alert, _index) => {
-        let textButton = `${_index + 1}: ${alert.isin} - ${formatPrice(alert.alertPrice)}€`;
+        const textButton = `${_index + 1}: ${alert.isin} - ${formatPrice(alert.alertPrice)}€`;
         keyboard.text(textButton, preDeleteAlert.pack({ alertId: alert.id }), { style: "primary" }).row();
       });
 
-      replyOptions = { reply_markup: keyboard };
+      replyOptions.reply_markup = keyboard;
     } else {
       message = code(`⚠️ Non hai nessun alert attivo.`);
     }
@@ -186,7 +186,7 @@ export const handleAlertsAttiviCommand = async (ctx: MyMessageContext | MyCallba
 
 export const handleEliminaAlertsCommand = async (ctx: MyMessageContext): Promise<void> => {
   let message: string | FormattableString;
-  let replyOptions: TelegramOptionsCustom = {};
+  const replyOptions: TelegramOptionsCustom = {};
 
   try {
     const telegramId = requireTelegramId(ctx);
