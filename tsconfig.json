@@ -5,6 +5,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "strict": true,
+    "noUnusedParameters": true,
+    "noUnusedLocals": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,

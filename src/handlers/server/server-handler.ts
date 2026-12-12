@@ -21,7 +21,7 @@ export class ServerHandler {
 
   async start(): Promise<void> {
     // Setup Health route
-    this.app.get("/health", (req: Request, res: Response) => {
+    this.app.get("/health", (_req: Request, res: Response) => {
       res.status(200).json({ status: "OK" });
     });
 

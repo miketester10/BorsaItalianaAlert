@@ -81,7 +81,7 @@ export async function handlePrezzoCommand(ctx: MyMessageContext | MyCallbackQuer
 }
 
 export const handleAlertCommand = async (ctx: MyMessageContext): Promise<void> => {
-  const [command, isinRaw, priceRaw] = ctx.update?.message?.text?.trim().split(/\s+/) as [string, string | undefined, string | undefined];
+  const [_command, isinRaw, priceRaw] = ctx.update?.message?.text?.trim().split(/\s+/) as [string, string | undefined, string | undefined];
   let message: FormattableString;
 
   try {

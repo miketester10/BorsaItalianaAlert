@@ -5,7 +5,7 @@ Bot Telegram (Bun + TypeScript strict) che monitora i prezzi dei titoli Borsa It
 ## Stack
 
 - Runtime: **Bun** (mai `npm`/`node`/`npx`, usa sempre `bun`/`bunx`)
-- Linguaggio: TypeScript `strict` (`tsconfig.json`), `module: preserve`, `target: es2024`
+- Linguaggio: TypeScript con `strict`, `noUnusedParameters` e `noUnusedLocals` (`tsconfig.json`), `module: preserve`, `target: es2024`
 - Bot: `gramio` — DB: `Prisma` + MongoDB — HTTP: `axios` — Jobs: `cron`
 - Concorrenza API: `p-limit` — Log: `pino` + `pino-pretty` — Validazione: `zod`
 - Server Express: solo endpoint `GET /health` per Uptime Kuma, nient'altro

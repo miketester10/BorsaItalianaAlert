@@ -19,7 +19,7 @@ Bot Telegram per monitorare i prezzi dei titoli della Borsa Italiana e inviare n
 
 ## Stack Tecnologico
 
-- **Linguaggio:** TypeScript (strict mode)
+- **Linguaggio:** TypeScript con `strict`, `noUnusedParameters` e `noUnusedLocals`
 - **Runtime:** [Bun](https://bun.sh/)
 - **Framework/Librerie:**
   - [gramio](https://gramio.dev/) (Bot Telegram)
